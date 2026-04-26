@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0d0d0f">
+<link rel="manifest" href="manifest.json">
 <title>LitDash — Speed Reader</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;1,9..144,300&family=Cabinet+Grotesk:wght@400;500;700;800&display=swap');
@@ -144,7 +146,6 @@
 
   @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
 
-  /* ── THEME MODAL ── */
   #theme-modal { position:fixed; inset:0; background:rgba(0,0,0,.82); display:flex;
     align-items:flex-end; z-index:200; backdrop-filter:blur(6px); }
   #theme-modal.hidden { display:none; }
@@ -154,8 +155,6 @@
   .theme-title { font-size:16px; font-weight:800; }
   .theme-section-label { font-size:10px; font-weight:700; color:var(--text-dim);
     text-transform:uppercase; letter-spacing:1.2px; margin-bottom:6px; }
-
-  /* Preset swatches */
   .theme-presets { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
   .theme-swatch { border-radius:14px; padding:12px 10px; cursor:pointer;
     border:2px solid transparent; transition:border-color .15s, transform .1s;
@@ -165,8 +164,6 @@
   .swatch-preview { height:28px; border-radius:8px; display:flex; align-items:center;
     justify-content:center; font-size:13px; font-weight:700; letter-spacing:-.3px; }
   .swatch-name { font-size:10px; font-weight:600; text-align:center; opacity:.7; }
-
-  /* Custom pickers */
   .custom-pickers { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .picker-row { display:flex; flex-direction:column; gap:6px; }
   .picker-label { font-size:11px; color:var(--text-muted); font-weight:600; }
@@ -268,17 +265,14 @@
   </div>
 </div>
 
-<!-- THEME MODAL -->
 <div id="theme-modal" class="hidden">
   <div class="theme-sheet">
     <div class="theme-handle"></div>
     <div class="theme-title">Display Themes</div>
-
     <div>
       <div class="theme-section-label">Presets</div>
       <div class="theme-presets" id="theme-presets"></div>
     </div>
-
     <div>
       <div class="theme-section-label">Custom Colors</div>
       <div class="custom-pickers">
@@ -300,7 +294,6 @@
         </div>
       </div>
     </div>
-
     <button class="theme-apply-btn" id="theme-apply-btn">Apply Custom Theme</button>
     <button class="theme-close-btn" id="theme-close-btn">Close</button>
   </div>
@@ -309,546 +302,9 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
-'use strict';
-
-// ── WAKE LOCK ──────────────────────────────────────────────────────────────
-const NoSleep = (() => {
-  const MP4 = 'data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAAIZnJlZQAAAsxtZGF0AAACmgYF//+m3EXpvebZSLeWLNgg2SPu73gyNjQgLSBjb3JlIDE1NiByMjkwMSBhN2ZhMTY1IC0gSC4yNjQvTVBFRy00IEFWQyBjb2RlYyAtIENvcHlsZWZ0IDIwMDMtMjAxOSAtIGh0dHA6Ly93d3cudmlkZW9sYW4ub3JnL3gyNjQuaHRtbCAtIG9wdGlvbnM6IGNhYmFjPTEgcmVmPTMgZGVibG9jaz0xOjA6MCBhbmFseXNlPTB4MzoweDExMyBtZT1oZXggc3VibWU9NyBwc3k9MSBwc3lfcmQ9MS4wMDowLjAwIG1peGVkX3JlZj0xIG1lX3JhbmdlPTE2IGNocm9tYV9tZT0xIHRyZWxsaXM9MSA4eDhkY3Q9MSBjcW09MCBkZWFkem9uZT0yMSwxMSBmYXN0X3Bza2lwPTEgY2hyb21hX3FwX29mZnNldD0tMiBwaWN0c3RydWN0PTAgaW50ZXJsYWNlZD0wIGJsdXJheV9jb21wYXQ9MCBjb25zdHJhaW5lZF9pbnRyYT0wIGJmcmFtZXM9MyBiX3B5cmFtaWQ9MiByZW9yZGVyPTEgZHVwbGljYXRlX2Zlcm1jbz0wIG1lY29tcHM9MCBxdWFudGl6ZXI9MjMgcWNvbXA9MC42MCBxcG1pbj0wIHFwbWF4PTY5IHFwc3RlcD00IHZieF9tYXhyYXRlPTAgdmJ2X2J1ZnNpemU9MCBuYWxfaHJkPW5vbmUgZmlsbF9kYXRhPTAgaXBfcmF0aW89MS40MCBhcT0xOjEuMDAAgAAAADJliIQAFf/+4gYHHhX+KRJdFiFFxfP7Hp5MrBfOp/QAAAMAAAMACn8rAiS3Ts8AAAO5bW9vdgAAAGxtdmhkAAAAANnbm5TZ25uUAAACYAAAKxAAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAqp0cmFrAAAAXHRraGQAAAAH2duXlNnbl5QAAAABAAAA';
-
-  let wakeLockHandle = null;
-  let vid = null;
-  let enabled = false;
-
-  function buildVideo() {
-    if (vid) return;
-    vid = document.createElement('video');
-    vid.setAttribute('playsinline', '');
-    vid.setAttribute('muted', '');
-    vid.muted = true;
-    vid.loop = true;
-    vid.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0.001;pointer-events:none;z-index:-9999;';
-    vid.src = MP4;
-    document.body.appendChild(vid);
-  }
-
-  document.addEventListener('visibilitychange', async () => {
-    if (!enabled) return;
-    if (document.visibilityState === 'visible') {
-      if ('wakeLock' in navigator) {
-        try { wakeLockHandle = await navigator.wakeLock.request('screen'); } catch(_) {}
-      }
-      if (vid && vid.paused) { try { await vid.play(); } catch(_) {} }
-    }
-  });
-
-  return {
-    async enable() {
-      enabled = true;
-      if ('wakeLock' in navigator) {
-        try { wakeLockHandle = await navigator.wakeLock.request('screen'); } catch(_) {}
-      }
-      buildVideo();
-      try { await vid.play(); } catch(_) {}
-    },
-    disable() {
-      enabled = false;
-      if (wakeLockHandle) { try { wakeLockHandle.release(); } catch(_) {} wakeLockHandle = null; }
-      if (vid) vid.pause();
-    }
-  };
-})();
-
-// ── STORAGE ────────────────────────────────────────────────────────────────
-const LIB_KEY  = 'litdash_lib_v4';
-const PROG_KEY = 'litdash_prog_v4';
-
-function saveLibrary(lib) {
-  try {
-    localStorage.setItem(LIB_KEY, JSON.stringify(lib.map(b => ({ id:b.id, title:b.title, words:b.words }))));
-  } catch(e) {
-    try {
-      const trimmed = lib.slice(0,2).map(b => ({ id:b.id, title:b.title, words:b.words.slice(0,50000) }));
-      localStorage.setItem(LIB_KEY, JSON.stringify(trimmed));
-    } catch(_) {}
-  }
-}
-
-function loadLibrary() {
-  try { return JSON.parse(localStorage.getItem(LIB_KEY) || '[]'); } catch(_) { return []; }
-}
-
-function saveProgress(id, cursor, wpm) {
-  try {
-    const all = loadAllProgress();
-    all[id] = { cursor, wpm, ts: Date.now() };
-    localStorage.setItem(PROG_KEY, JSON.stringify(all));
-  } catch(_) {}
-}
-
-function loadAllProgress() {
-  try { return JSON.parse(localStorage.getItem(PROG_KEY) || '{}'); } catch(_) { return {}; }
-}
-
-function getProgress(id) { return loadAllProgress()[id] || null; }
-
-// ── STATE ──────────────────────────────────────────────────────────────────
-const state = {
-  library: loadLibrary(),
-  book: null,
-  cursor: 0,
-  playing: false,
-  wpm: 300,
-  timer: null,
-  saveDebounce: null,
-};
-
-pdfjsLib.GlobalWorkerOptions.workerSrc =
-  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-
-// ── DOM REFS ───────────────────────────────────────────────────────────────
-const $ = id => document.getElementById(id);
-const uploadScreen  = $('upload-screen');
-const readerScreen  = $('reader-screen');
-const uploadZone    = $('upload-zone');
-const uploadTitle   = $('upload-title');
-const fileInput     = $('file-input');
-const libSection    = $('lib-section');
-const libList       = $('lib-list');
-const orpBefore     = $('orp-before');
-const orpPivot      = $('orp-pivot');
-const orpAfter      = $('orp-after');
-const orpLine       = $('orp-line');
-const flashEl       = $('flash-overlay');
-const contextStrip  = $('context-strip');
-const progressFill  = $('progress-fill');
-const progressTrack = $('progress-track');
-const progElapsed   = $('prog-elapsed');
-const progRemaining = $('prog-remaining');
-const wordCountChip = $('word-count-chip');
-const titleHeader   = $('book-title-header');
-const sentenceDot   = $('sentence-dot');
-const wordStage     = $('word-stage');
-const playBtn       = $('play-btn');
-const wpmSlider     = $('wpm-slider');
-const wpmVal        = $('wpm-val');
-const wpmHeader     = $('wpm-header');
-const saveIndicator = $('save-indicator');
-const textModal     = $('text-modal');
-const pasteArea     = $('paste-textarea');
-
-function escHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-
-// ── LIBRARY ────────────────────────────────────────────────────────────────
-function renderLibrary() {
-  if (!state.library.length) { libSection.style.display='none'; return; }
-  libSection.style.display = 'block';
-  const prog = loadAllProgress();
-  libList.innerHTML = state.library.map((b, i) => {
-    const p   = prog[b.id];
-    const pct = p ? Math.round(p.cursor / Math.max(b.words.length,1) * 100) : 0;
-    const ico = b.title.toLowerCase().endsWith('.pdf') ? '📄' : b.title==='Pasted Text' ? '📝' : '📖';
-    return `<div class="lib-item" data-idx="${i}">
-      <span class="lib-icon">${ico}</span>
-      <div class="lib-info">
-        <div class="lib-title">${escHtml(b.title)}</div>
-        <div class="lib-meta">${b.words.length.toLocaleString()} words · ${pct}% read</div>
-        <div class="lib-progress"><div class="lib-progress-fill" style="width:${pct}%"></div></div>
-      </div>
-      <span class="lib-del" data-del="${i}">✕</span>
-    </div>`;
-  }).join('');
-  libList.querySelectorAll('.lib-item').forEach(el => {
-    el.addEventListener('click', e => {
-      const d = e.target.dataset.del;
-      if (d != null) { state.library.splice(+d,1); saveLibrary(state.library); renderLibrary(); }
-      else openBook(state.library[+el.dataset.idx]);
-    });
-  });
-}
-
-// ── FILE LOADING ───────────────────────────────────────────────────────────
-uploadZone.addEventListener('click', () => fileInput.click());
-fileInput.addEventListener('change', e => { if (e.target.files[0]) handleFile(e.target.files[0]); });
-uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
-uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
-uploadZone.addEventListener('drop', e => {
-  e.preventDefault(); uploadZone.classList.remove('drag-over');
-  if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
-});
-
-async function handleFile(file) {
-  uploadTitle.textContent = 'Reading…';
-  try {
-    let text = '';
-    const n = file.name.toLowerCase();
-    if (n.endsWith('.pdf'))       text = await extractPDF(file);
-    else if (n.endsWith('.epub')) text = await extractEPUB(file);
-    else                          text = await file.text();
-    const words = tokenize(text);
-    if (!words.length) throw new Error('Empty');
-    const book = { id:'book_'+Date.now(), title:file.name, words };
-    state.library = state.library.filter(b => b.title !== book.title);
-    state.library.unshift(book);
-    saveLibrary(state.library);
-    renderLibrary();
-    openBook(book);
-  } catch(err) {
-    uploadTitle.textContent = 'Error — try again';
-    console.error(err);
-  }
-}
-
-async function extractPDF(file) {
-  const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
-  const out = [];
-  for (let i=1; i<=pdf.numPages; i++) {
-    const pg = await pdf.getPage(i);
-    const ct = await pg.getTextContent();
-    out.push(ct.items.map(x=>x.str).join(' '));
-  }
-  return out.join('\n');
-}
-
-async function extractEPUB(file) {
-  const zip = await JSZip.loadAsync(await file.arrayBuffer());
-  const opfPath = Object.keys(zip.files).find(n => n.endsWith('.opf'));
-  let order = [];
-  if (opfPath) {
-    const opf  = new DOMParser().parseFromString(await zip.files[opfPath].async('text'), 'application/xml');
-    const items = [...opf.querySelectorAll('manifest item')];
-    const base  = opfPath.includes('/') ? opfPath.split('/').slice(0,-1).join('/')+'/' : '';
-    for (const ref of opf.querySelectorAll('spine itemref')) {
-      const it = items.find(x => x.getAttribute('id')===ref.getAttribute('idref'));
-      if (it) { const p = base+it.getAttribute('href'); if (zip.files[p]) order.push(p); }
-    }
-  }
-  if (!order.length) order = Object.keys(zip.files).filter(n => /\.(x?html?|htm)$/i.test(n));
-  const parts = [];
-  for (const p of order) {
-    const doc = new DOMParser().parseFromString(await zip.files[p].async('text'), 'text/html');
-    doc.querySelectorAll('script,style,head').forEach(e=>e.remove());
-    parts.push((doc.body||doc.documentElement).innerText||'');
-  }
-  return parts.join('\n');
-}
-
-function tokenize(t) {
-  const raw = t.split(/\s+/).map(w => w.trim()).filter(Boolean);
-  const out = [];
-  for (const token of raw) {
-    for (const p of splitToken(token)) if (p) out.push(p);
-  }
-  return out;
-}
-
-function splitToken(token) {
-  if (/https?:|www\.|@|^\d+\.\d+$|^\.{2,}$/.test(token)) return [token];
-  const splits = [];
-  for (const m of token.matchAll(/(?<=[a-zA-Z])(-)(?=[a-zA-Z])|(?<=[a-z]{2,})(\.)(?=[A-Z][a-z])/g)) {
-    splits.push(m.index + 1);
-  }
-  if (!splits.length) return [token];
-  const parts = []; let prev = 0;
-  for (const pos of splits) { parts.push(token.slice(prev, pos)); prev = pos; }
-  parts.push(token.slice(prev));
-  return parts.filter(Boolean);
-}
-
-// ── PASTE MODAL ────────────────────────────────────────────────────────────
-$('paste-btn').addEventListener('click', () => textModal.classList.remove('hidden'));
-$('modal-cancel').addEventListener('click', () => textModal.classList.add('hidden'));
-$('modal-confirm').addEventListener('click', () => {
-  const txt = pasteArea.value.trim(); if (!txt) return;
-  const book = { id:'paste_'+Date.now(), title:'Pasted Text', words:tokenize(txt) };
-  state.library = state.library.filter(b=>b.title!=='Pasted Text');
-  state.library.unshift(book);
-  saveLibrary(state.library);
-  textModal.classList.add('hidden'); pasteArea.value='';
-  renderLibrary(); openBook(book);
-});
-
-// ── OPEN / CLOSE ───────────────────────────────────────────────────────────
-function openBook(book) {
-  stopReading();
-  state.book   = book;
-  state.wpm    = 300;
-  state.cursor = 0;
-
-  const p = getProgress(book.id);
-  if (p) {
-    state.cursor = Math.min(p.cursor, book.words.length - 1);
-    if (p.wpm) {
-      state.wpm = p.wpm;
-      wpmSlider.value = p.wpm;
-      wpmVal.textContent = p.wpm + ' wpm';
-      wpmHeader.textContent = p.wpm + ' wpm';
-    }
-  }
-
-  titleHeader.textContent  = book.title;
-  uploadTitle.textContent  = 'Upload Your Book';
-  fileInput.value          = '';
-  uploadScreen.classList.add('hidden');
-  readerScreen.classList.remove('hidden');
-  renderWord();
-  updateProgress();
-}
-
-$('back-btn').addEventListener('click', () => {
-  stopReading(); persistProgress();
-  readerScreen.classList.add('hidden');
-  uploadScreen.classList.remove('hidden');
-  renderLibrary();
-});
-
-// ── PERSISTENCE ────────────────────────────────────────────────────────────
-function persistProgress() {
-  if (!state.book) return;
-  saveProgress(state.book.id, state.cursor, state.wpm);
-}
-
-function scheduleSave() {
-  clearTimeout(state.saveDebounce);
-  state.saveDebounce = setTimeout(() => {
-    persistProgress();
-    saveIndicator.classList.add('show');
-    setTimeout(() => saveIndicator.classList.remove('show'), 1400);
-  }, 1500);
-}
-
-progressTrack.addEventListener('click', e => {
-  if (!state.book) return;
-  const r   = progressTrack.getBoundingClientRect();
-  const pct = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
-  stopReading();
-  state.cursor = Math.floor(pct * state.book.words.length);
-  renderWord(); scheduleSave();
-});
-
-document.addEventListener('visibilitychange', () => { if (document.hidden) { stopReading(); persistProgress(); } });
-window.addEventListener('pagehide',      () => { stopReading(); persistProgress(); });
-window.addEventListener('beforeunload',  () => { persistProgress(); });
-
-// ── RENDER ─────────────────────────────────────────────────────────────────
-function getOrpIndex(w) {
-  const l = w.replace(/[^a-zA-Z]/g,'').length;
-  if (l<=1) return 0; if (l<=5) return 1; if (l<=9) return 2; if (l<=13) return 3; return 4;
-}
-
-function renderWord() {
-  if (!state.book || !state.book.words.length) return;
-  const words = state.book.words;
-  const word  = words[state.cursor] || '';
-  const idx   = getOrpIndex(word);
-
-  orpBefore.textContent = word.slice(0, idx);
-  orpPivot.textContent  = word[idx] || '';
-  orpAfter.textContent  = word.slice(idx + 1);
-
-  const fs  = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--word-size'));
-  const cw  = fs * 0.58;
-  orpLine.style.left = `calc(50% + ${(idx - word.length/2 + 0.5)*cw}px)`;
-
-  sentenceDot.classList.toggle('visible', /[.!?]$/.test(word));
-
-  const ctx = words.slice(Math.max(0, state.cursor-4), state.cursor+5);
-  const rel = Math.min(state.cursor, 4);
-  contextStrip.innerHTML = ctx.map((w,i) =>
-    i===rel ? `<span class="ctx-current">${escHtml(w)}</span>` : escHtml(w)
-  ).join(' ');
-
-  wordCountChip.textContent = `${(state.cursor+1).toLocaleString()} / ${words.length.toLocaleString()}`;
-  updateProgress();
-}
-
-function updateProgress() {
-  if (!state.book) return;
-  const len = state.book.length;
-  progressFill.style.width = (len ? state.cursor/len*100 : 0) + '%';
-  progElapsed.textContent   = fmt(Math.round(state.cursor / state.wpm * 60));
-  progRemaining.textContent = '-' + fmt(Math.round((len - state.cursor) / state.wpm * 60));
-}
-
-function fmt(s) { return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; }
-
-// ── PLAYBACK ───────────────────────────────────────────────────────────────
-function delay(word) {
-  let d = 60000 / state.wpm;
-  if (/[.!?]$/.test(word)) d *= 1.8;
-  if (/[,;:]$/.test(word)) d *= 1.3;
-  if (word.length <= 2) d *= 0.7;
-  if (word.length >= 8) d *= 1.15;
-  return d;
-}
-
-function tick() {
-  if (!state.playing) return;
-  const words = state.book.words;
-  if (state.cursor >= words.length) {
-    stopReading();
-    orpBefore.textContent=''; orpPivot.textContent='✓'; orpAfter.textContent='';
-    contextStrip.innerHTML = '<span>Finished! 🎉</span>';
-    persistProgress(); return;
-  }
-  const word = words[state.cursor];
-  renderWord();
-  if (/[.!?]$/.test(word)) {
-    flashEl.classList.add('flash');
-    setTimeout(() => flashEl.classList.remove('flash'), 80);
-  }
-  state.cursor++;
-  if (state.cursor % 50 === 0) scheduleSave();
-  state.timer = setTimeout(tick, delay(word));
-}
-
-function startReading() {
-  if (!state.book) return;
-  if (state.cursor >= state.book.words.length) state.cursor = 0;
-  state.playing = true;
-  playBtn.textContent = '⏸';
-  NoSleep.enable();
-  tick();
-}
-
-function stopReading() {
-  state.playing = false;
-  clearTimeout(state.timer);
-  playBtn.textContent = '▶';
-  NoSleep.disable();
-}
-
-// ── CONTROLS ───────────────────────────────────────────────────────────────
-playBtn.addEventListener('click', () => state.playing ? stopReading() : startReading());
-
-wordStage.addEventListener('click', e => {
-  if (e.target.closest('.controls,.reader-header,.progress-wrap,.ctrl-btn,.wpm-controls')) return;
-  state.playing ? stopReading() : startReading();
-});
-
-$('skip-back-btn').addEventListener('click', () => {
-  stopReading(); state.cursor = Math.max(0, state.cursor-10); renderWord(); scheduleSave();
-});
-$('skip-fwd-btn').addEventListener('click', () => {
-  stopReading(); state.cursor = Math.min((state.book?.words.length||1)-1, state.cursor+10); renderWord(); scheduleSave();
-});
-
-function sentenceBoundary(dir) {
-  if (!state.book) return 0;
-  const w = state.book.words; let i = state.cursor + (dir>0?1:-2);
-  while (i>0 && i<w.length) { if (/[.!?]$/.test(w[i])) return i+1; i+=dir; }
-  return dir>0 ? w.length-1 : 0;
-}
-$('prev-sentence-btn').addEventListener('click', () => { stopReading(); state.cursor=sentenceBoundary(-1); renderWord(); scheduleSave(); });
-$('next-sentence-btn').addEventListener('click', () => { stopReading(); state.cursor=sentenceBoundary(1);  renderWord(); scheduleSave(); });
-
-wpmSlider.addEventListener('input', () => {
-  state.wpm = +wpmSlider.value;
-  wpmVal.textContent = wpmHeader.textContent = state.wpm + ' wpm';
-  updateProgress(); scheduleSave();
-});
-
-document.addEventListener('keydown', e => {
-  if (readerScreen.classList.contains('hidden')) return;
-  if (e.code==='Space')      { e.preventDefault(); state.playing?stopReading():startReading(); }
-  if (e.code==='ArrowLeft')  { stopReading(); state.cursor=Math.max(0,state.cursor-1); renderWord(); }
-  if (e.code==='ArrowRight') { stopReading(); state.cursor=Math.min((state.book?.words.length||1)-1,state.cursor+1); renderWord(); }
-});
-
-// ── THEME SYSTEM ───────────────────────────────────────────────────────────
-const THEMES = [
-  { id:'midnight', name:'Midnight',   bg:'#0d0d0f', surface:'#16161a', surface2:'#1e1e24', border:'#2a2a35', accent:'#e8ff5a', accent2:'#ff6b35', text:'#f0efe8', muted:'#7a7a8a', dim:'#3a3a4a' },
-  { id:'paper',    name:'Paper',      bg:'#f5f0e8', surface:'#ede8de', surface2:'#e4ddd2', border:'#cec8bc', accent:'#c44b2b', accent2:'#8b3a1e', text:'#2c2418', muted:'#7a6e60', dim:'#b0a898' },
-  { id:'forest',   name:'Forest',     bg:'#0e1a12', surface:'#152019', surface2:'#1c2b20', border:'#2a3d2e', accent:'#6fcf7a', accent2:'#a8e063', text:'#dff0e2', muted:'#6a8a6e', dim:'#2e4030' },
-  { id:'slate',    name:'Slate',      bg:'#0f1318', surface:'#171d24', surface2:'#1e2630', border:'#2c3540', accent:'#7eb8f7', accent2:'#4a9eff', text:'#e2eaf5', muted:'#6a7d92', dim:'#2a3545' },
-  { id:'dusk',     name:'Dusk',       bg:'#1a1025', surface:'#221630', surface2:'#2c1d3e', border:'#3d2a52', accent:'#d4a8ff', accent2:'#b06aff', text:'#f0e8ff', muted:'#8a6aaa', dim:'#3a2550' },
-  { id:'sepia',    name:'Sepia',      bg:'#2b1f14', surface:'#362618', surface2:'#40301e', border:'#5a4028', accent:'#f0c070', accent2:'#e8903a', text:'#f5e8cc', muted:'#a08060', dim:'#4a3020' },
-  { id:'ash',      name:'Ash',        bg:'#1a1a1a', surface:'#222222', surface2:'#2c2c2c', border:'#3a3a3a', accent:'#ffffff', accent2:'#c0c0c0', text:'#e8e8e8', muted:'#707070', dim:'#3a3a3a' },
-  { id:'ocean',    name:'Ocean',      bg:'#051520', surface:'#081e2c', surface2:'#0d2638', border:'#163548', accent:'#00e5cc', accent2:'#00b4d8', text:'#d0f0f8', muted:'#4a8090', dim:'#102838' },
-  { id:'rose',     name:'Rose',       bg:'#1a0d10', surface:'#241318', surface2:'#2e1820', border:'#42222c', accent:'#ff9fb0', accent2:'#ff607a', text:'#fce8ec', muted:'#a06070', dim:'#3a1820' },
-];
-
-const THEME_KEY = 'litdash_theme_v1';
-
-function applyTheme(t) {
-  const r = document.documentElement.style;
-  r.setProperty('--bg',       t.bg);
-  r.setProperty('--surface',  t.surface);
-  r.setProperty('--surface2', t.surface2);
-  r.setProperty('--border',   t.border);
-  r.setProperty('--accent',   t.accent);
-  r.setProperty('--accent2',  t.accent2);
-  r.setProperty('--text',     t.text);
-  r.setProperty('--text-muted', t.muted);
-  r.setProperty('--text-dim', t.dim);
-  try { localStorage.setItem(THEME_KEY, JSON.stringify(t)); } catch(_) {}
-  document.querySelectorAll('.theme-swatch').forEach(s => s.classList.toggle('active', s.dataset.id === (t.id||'custom')));
-}
-
-function loadSavedTheme() {
-  try {
-    const t = JSON.parse(localStorage.getItem(THEME_KEY));
-    if (t) applyTheme(t);
-  } catch(_) {}
-}
-
-function buildSwatches() {
-  const container = document.getElementById('theme-presets');
-  container.innerHTML = THEMES.map(t => `
-    <div class="theme-swatch" data-id="${t.id}" style="background:${t.bg}; border-color:${t.border}">
-      <div class="swatch-preview" style="background:${t.surface}; color:${t.accent2}">
-        <span style="color:${t.text}">Aa</span><span style="color:${t.accent2}">•</span>
-      </div>
-      <div class="swatch-name" style="color:${t.muted}">${t.name}</div>
-    </div>
-  `).join('');
-  container.querySelectorAll('.theme-swatch').forEach(el => {
-    el.addEventListener('click', () => {
-      const t = THEMES.find(x => x.id === el.dataset.id);
-      if (t) {
-        applyTheme(t);
-        document.getElementById('cp-bg').value     = t.bg;
-        document.getElementById('cp-text').value   = t.text;
-        document.getElementById('cp-accent').value = t.accent;
-        document.getElementById('cp-accent2').value= t.accent2;
-      }
-    });
-  });
-}
-
-document.getElementById('theme-btn').addEventListener('click', () => {
-  document.getElementById('theme-modal').classList.remove('hidden');
-});
-document.getElementById('theme-close-btn').addEventListener('click', () => {
-  document.getElementById('theme-modal').classList.add('hidden');
-});
-document.getElementById('theme-modal').addEventListener('click', e => {
-  if (e.target === document.getElementById('theme-modal'))
-    document.getElementById('theme-modal').classList.add('hidden');
-});
-
-document.getElementById('theme-apply-btn').addEventListener('click', () => {
-  const bg      = document.getElementById('cp-bg').value;
-  const text    = document.getElementById('cp-text').value;
-  const accent  = document.getElementById('cp-accent').value;
-  const accent2 = document.getElementById('cp-accent2').value;
-  function blend(hex, amount) {
-    const n = parseInt(hex.slice(1),16);
-    const r = Math.min(255,Math.max(0,((n>>16)&0xff)+amount));
-    const g = Math.min(255,Math.max(0,((n>>8)&0xff)+amount));
-    const b = Math.min(255,Math.max(0,(n&0xff)+amount));
-    return '#'+[r,g,b].map(x=>x.toString(16).padStart(2,'0')).join('');
-  }
-  const isDark  = parseInt(bg.slice(1),16) < 0x808080*3;
-  const step    = isDark ? 10 : -10;
-  applyTheme({ id:'custom', name:'Custom', bg, surface:blend(bg,step), surface2:blend(bg,step*2),
-    border:blend(bg,step*4), accent, accent2, text, muted:blend(text,-60), dim:blend(bg,step*3) });
-  document.getElementById('theme-modal').classList.add('hidden');
-});
-
-// ── INIT ───────────────────────────────────────────────────────────────────
-buildSwatches();
-loadSavedTheme();
-renderLibrary();
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 </script>
+<script type="module" src="src/app.js"></script>
 </body>
 </html>
