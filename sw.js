@@ -3,6 +3,8 @@ const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
+  '/icon-192.png',
+  '/icon-512.png',
   '/src/app.js',
   '/src/db.js',
   '/src/parser.js',

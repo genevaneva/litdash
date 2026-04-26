@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0d0d0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LitDash">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="manifest" href="manifest.json">
 <title>LitDash — Speed Reader</title>
 <style>
@@ -27,6 +31,11 @@
   .logo-icon { width:64px; height:64px; background:var(--accent); border-radius:18px; display:flex; align-items:center; justify-content:center; font-size:28px; }
   .logo-name { font-family:'Fraunces',serif; font-size:28px; font-weight:700; letter-spacing:-.5px; }
   .logo-tagline { font-size:13px; color:var(--text-muted); letter-spacing:.5px; text-transform:uppercase; }
+  .install-btn { margin-top:8px; background:var(--surface2); border:1px solid var(--border); border-radius:20px;
+    padding:6px 14px; font-family:'Cabinet Grotesk',sans-serif; font-size:12px; color:var(--accent);
+    cursor:pointer; transition:background .2s; }
+  .install-btn:active { background:var(--surface); }
+  .install-btn.hidden { display:none; }
 
   .upload-zone { width:100%; max-width:360px; border:2px dashed var(--border); border-radius:20px;
     padding:36px 24px; display:flex; flex-direction:column; align-items:center; gap:14px;
@@ -185,6 +194,7 @@
     <div class="logo-icon">⚡</div>
     <div class="logo-name">LitDash</div>
     <div class="logo-tagline">Speed Reading, Reimagined</div>
+    <button class="install-btn hidden" id="install-btn">📲 Install app</button>
   </div>
   <div class="upload-zone" id="upload-zone">
     <div class="upload-icon">📂</div>

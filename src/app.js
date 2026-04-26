@@ -12,6 +12,40 @@ import {
   setWPM, setBookTitle, escHtml
 } from './ui.js';
 
+// ── SERVICE WORKER & INSTALL PROMPT ────────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(err => console.error('SW failed', err));
+}
+
+let deferredInstallPrompt = null;
+const installBtn = $('install-btn');
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  installBtn.classList.remove('hidden');
+});
+
+if (installBtn) {
+  installBtn.addEventListener('click', async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    if (outcome === 'accepted') installBtn.classList.add('hidden');
+    deferredInstallPrompt = null;
+  });
+}
+
+// ── INDEXEDDB FALLBACK CHECK ───────────────────────────────────────────────
+async function checkStorage() {
+  try {
+    await getAllBooks();
+  } catch (e) {
+    console.error('IndexedDB unavailable', e);
+    alert('LitDash needs browser storage to save your library. Private browsing may block this.');
+  }
+}
+
 // ── WAKE LOCK ──────────────────────────────────────────────────────────────
 const NoSleep = (() => {
   const MP4 = 'data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAAIZnJlZQAAAsxtZGF0AAACmgYF//+m3EXpvebZSLeWLNgg2SPu73gyNjQgLSBjb3JlIDE1NiByMjkwMSBhN2ZhMTY1IC0gSC4yNjQvTVBFRy00IEFWQyBjb2RlYyAtIENvcHlsZWZ0IDIwMDMtMjAxOSAtIGh0dHA6Ly93d3cudmlkZW9sYW4ub3JnL3gyNjQuaHRtbCAtIG9wdGlvbnM6IGNhYmFjPTEgcmVmPTMgZGVibG9jaz0xOjA6MCBhbmFseXNlPTB4MzoweDExMyBtZT1oZXggc3VibWU9NyBwc3k9MSBwc3lfcmQ9MS4wMDowLjAwIG1peGVkX3JlZj0xIG1lX3JhbmdlPTE2IGNocm9tYV9tZT0xIHRyZWxsaXM9MSA4eDhkY3Q9MSBjcW09MCBkZWFkem9uZT0yMSwxMSBmYXN0X3Bza2lwPTEgY2hyb21hX3FwX29mZnNldD0tMiBwaWN0c3RydWN0PTAgaW50ZXJsYWNlZD0wIGJsdXJheV9jb21wYXQ9MCBjb25zdHJhaW5lZF9pbnRyYT0wIGJmcmFtZXM9MyBiX3B5cmFtaWQ9MiByZW9yZGVyPTEgZHVwbGljYXRlX2Zlcm1jbz0wIG1lY29tcHM9MCBxdWFudGl6ZXI9MjMgcWNvbXA9MC42MCBxcG1pbj0wIHFwbWF4PTY5IHFwc3RlcD00IHZieF9tYXhyYXRlPTAgdmJ2X2J1ZnNpemU9MCBuYWxfaHJkPW5vbmUgZmlsbF9kYXRhPTAgaXBfcmF0aW89MS40MCBhcT0xOjEuMDAAgAAAADJliIQAFf/+4gYHHhX+KRJdFiFFxfP7Hp5MrBfOp/QAAAMAAAMACn8rAiS3Ts8AAAO5bW9vdgAAAGxtdmhkAAAAANnbm5TZ25uUAAACYAAAKxAAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAqp0cmFrAAAAXHRraGQAAAAH2duXlNnbl5QAAAABAAAA';
@@ -210,13 +244,17 @@ $('back-btn').addEventListener('click', async () => {
   await refreshLibrary();
 });
 
-$('progress-track').addEventListener('click', e => {
+function handleProgressScrub(e) {
   if (!reader.book) return;
   const r = $('progress-track').getBoundingClientRect();
-  const pct = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const pct = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
   reader.jumpTo(pct);
   setPlayButton(false);
-});
+}
+
+$('progress-track').addEventListener('click', handleProgressScrub);
+$('progress-track').addEventListener('touchstart', e => { e.preventDefault(); handleProgressScrub(e); }, { passive: false });
 
 // ── KEYBOARD ───────────────────────────────────────────────────────────────
 document.addEventListener('keydown', e => {
@@ -279,3 +317,4 @@ $('theme-apply-btn').addEventListener('click', () => {
 buildSwatches();
 loadSavedTheme();
 refreshLibrary();
+checkStorage();
