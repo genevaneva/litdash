@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Veloce — Speed Reader</title>
+<title>LitDash — Speed Reader</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;1,9..144,300&family=Cabinet+Grotesk:wght@400;500;700;800&display=swap');
 
@@ -186,7 +186,7 @@
 <div id="upload-screen" class="screen">
   <div class="logo-wrap">
     <div class="logo-icon">⚡</div>
-    <div class="logo-name">Veloce</div>
+    <div class="logo-name">LitDash</div>
     <div class="logo-tagline">Speed Reading, Reimagined</div>
   </div>
   <div class="upload-zone" id="upload-zone">
@@ -359,8 +359,8 @@ const NoSleep = (() => {
 })();
 
 // ── STORAGE ────────────────────────────────────────────────────────────────
-const LIB_KEY  = 'veloce_lib_v4';
-const PROG_KEY = 'veloce_prog_v4';
+const LIB_KEY  = 'litdash_lib_v4';
+const PROG_KEY = 'litdash_prog_v4';
 
 function saveLibrary(lib) {
   try {
@@ -767,7 +767,7 @@ const THEMES = [
   { id:'rose',     name:'Rose',       bg:'#1a0d10', surface:'#241318', surface2:'#2e1820', border:'#42222c', accent:'#ff9fb0', accent2:'#ff607a', text:'#fce8ec', muted:'#a06070', dim:'#3a1820' },
 ];
 
-const THEME_KEY = 'veloce_theme_v1';
+const THEME_KEY = 'litdash_theme_v1';
 
 function applyTheme(t) {
   const r = document.documentElement.style;

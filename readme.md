@@ -1,4 +1,4 @@
-# Veloce
+# LitDash
 
 A privacy-first speed reading app for web. Upload EPUBs, PDFs, or plain text and read them with an ORP (Optimal Recognition Point) display that keeps your eyes fixed while words flash at your chosen WPM.
 
