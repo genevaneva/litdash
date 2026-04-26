@@ -1,0 +1,11 @@
+{
+  "name": "veloce",
+  "version": "0.1.0",
+  "description": "Privacy-first speed reading app",
+  "scripts": {
+    "dev": "npx serve .",
+    "build": "echo 'No build step yet — single-file HTML app'"
+  },
+  "keywords": ["speed-reading", "rsvp", "epub", "pdf"],
+  "license": "MIT"
+}
